@@ -3,9 +3,6 @@ import { cleanup as cleanupCaption, initCaptionFinder } from './caption-manager.
 import { clearVttStore } from './vtt-bridge.js';
 import { setBadgeError } from './badge-manager.js';
 
-/**
- * SPA 네비게이션 대응: Observer 해제 후 재초기화
- */
 function onNavigate() {
   clearVttStore();
   setBadgeError(null);
@@ -17,9 +14,6 @@ function onNavigate() {
   }, 1000);
 }
 
-/**
- * SPA 네비게이션 이벤트 리스너를 등록한다.
- */
 export function setupNavigationHandler() {
   if (typeof navigation !== 'undefined') {
     navigation.addEventListener('navigate', onNavigate);

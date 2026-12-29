@@ -1,9 +1,5 @@
 import { L2_PREFIX } from '../../domain/constants.js';
 
-/**
- * L2 캐시: chrome.storage.local (강의 단위)
- */
-
 export async function l2Get(key) {
   const result = await chrome.storage.local.get(L2_PREFIX + key);
   return result[L2_PREFIX + key] || null;

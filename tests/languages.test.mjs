@@ -19,7 +19,7 @@ test('TARGET_CODES has all 11 target languages, all valid registry codes', () =>
 });
 test('isDistinctiveScript: true for 1:1 scripts, false for shared/unknown scripts', () => {
   assert.strictEqual(isDistinctiveScript('hangul'), true);
-  assert.strictEqual(isDistinctiveScript('latin'), false); // shared by en/es/pt/fr/de/id
+  assert.strictEqual(isDistinctiveScript('latin'), false);
   assert.strictEqual(isDistinctiveScript('cyrillic'), true);
   assert.strictEqual(isDistinctiveScript('nope'), false);
 });

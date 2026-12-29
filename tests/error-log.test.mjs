@@ -19,8 +19,8 @@ test('같은 오류가 반복되면 새 카드 대신 기존 항목의 횟수를
   assert.strictEqual(list.length, 2);
   assert.strictEqual(list[0].code, 'NETWORK');
   assert.strictEqual(list[0].count, 2);
-  assert.strictEqual(list[0].id, firstId); // 같은 카드로 갱신되도록 id 유지
-  assert.strictEqual(list[0].durationMs, 123); // 최신 값으로 갱신
+  assert.strictEqual(list[0].id, firstId);
+  assert.strictEqual(list[0].durationMs, 123);
 });
 
 test('강의가 다르면 합치지 않고, 최대 개수를 지킨다', async () => {
@@ -36,8 +36,8 @@ test('합치는 기준은 첫 발생 시각부터 10분이다(반복될 때마�
   Date.now = () => now;
   try {
     await appendErrorLog({ ...base, lecture: 'w' });
-    now += 6 * 60_000; await appendErrorLog({ ...base, lecture: 'w' }); // 6분: 합침
-    now += 6 * 60_000; await appendErrorLog({ ...base, lecture: 'w' }); // 첫 발생 12분: 새 항목
+    now += 6 * 60_000; await appendErrorLog({ ...base, lecture: 'w' });
+    now += 6 * 60_000; await appendErrorLog({ ...base, lecture: 'w' });
   } finally {
     Date.now = realNow;
   }

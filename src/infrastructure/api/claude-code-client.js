@@ -1,13 +1,6 @@
 import { ApiError, ERROR_CODES, redactSecrets, classifyClaudeCodeHttpError } from '../../domain/api-error.js';
 import { CLAUDE_CODE_TIMEOUT_MS } from '../../domain/constants.js';
 
-/**
- * Claude Code 프록시 서버 API 호출
- * @param {string} systemPrompt - 시스템 프롬프트
- * @param {string} userText - 사용자 입력
- * @param {string} baseUrl - 프록시 서버 URL (예: http://localhost:3456)
- * @returns {Promise<string>} 응답 텍스트
- */
 export async function callClaudeCode(systemPrompt, userText, baseUrl, model) {
   const url = `${baseUrl.replace(/\/+$/, '')}/translate`;
 
@@ -20,7 +13,6 @@ export async function callClaudeCode(systemPrompt, userText, baseUrl, model) {
       signal: AbortSignal.timeout(CLAUDE_CODE_TIMEOUT_MS),
     });
   } catch (e) {
-    // 어느 주소로 보내다 실패했는지 로그에 남긴다(프록시 URL 설정 오류와 프록시 중단을 구분).
     const detail = `POST ${url} — ${e?.name || 'Error'}: ${e?.message || e}`;
     if (e?.name === 'TimeoutError' || e?.name === 'AbortError') {
       throw new ApiError(ERROR_CODES.TIMEOUT, { detail });
@@ -41,11 +33,6 @@ export async function callClaudeCode(systemPrompt, userText, baseUrl, model) {
   return text;
 }
 
-/**
- * Claude Code 프록시 서버 연결 상태를 확인한다.
- * @param {string} baseUrl - 프록시 서버 URL
- * @returns {Promise<boolean>} 연결 가능 여부
- */
 export async function checkClaudeCodeConnection(baseUrl) {
   try {
     const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/health`, {

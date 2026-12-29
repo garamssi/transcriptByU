@@ -1,29 +1,16 @@
 import { L2_PREFIX } from '../domain/constants.js';
 import { l2ClearAll } from '../infrastructure/cache/storage-cache.js';
 
-/**
- * 캐시 관리 서비스
- */
 export class CacheService {
-  /**
-   * @param {import('../infrastructure/cache/lru-cache.js').LRUCache} l1Cache
-   */
   constructor(l1Cache) {
     this.l1Cache = l1Cache;
   }
 
-  /**
-   * 모든 캐시를 클리어한다 (L1 + L2).
-   */
   async clearAll() {
     this.l1Cache.clear();
     await l2ClearAll();
   }
 
-  /**
-   * 선택된 캐시 항목들을 삭제한다.
-   * @param {string[]} keys - storage 키 배열
-   */
   async deleteItems(keys) {
     if (keys.length === 0) return;
     await chrome.storage.local.remove(keys);
@@ -32,10 +19,6 @@ export class CacheService {
     }
   }
 
-  /**
-   * 캐시 목록을 조회한다.
-   * @returns {Promise<{ items: Array }>}
-   */
   async getList() {
     const all = await chrome.storage.local.get(null);
     const items = [];
@@ -46,7 +29,6 @@ export class CacheService {
       if (langSep === -1) continue;
       const lang = raw.slice(0, langSep);
       const rest = raw.slice(langSep + 2);
-      // 형식: course||section||lecture (구형 section||lecture 도 허용)
       const parts = rest.split('||');
       let course = '', section = '', lecture = '';
       if (parts.length >= 3) {

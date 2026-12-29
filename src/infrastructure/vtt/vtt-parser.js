@@ -1,17 +1,9 @@
-/**
- * HTML 엔티티를 브라우저 내장 DOM 파서로 디코딩한다.
- */
 const _decoder = document.createElement('textarea');
 function decodeHtmlEntities(str) {
   _decoder.innerHTML = str;
   return _decoder.value;
 }
 
-/**
- * WebVTT 텍스트를 파싱하여 큐 배열을 반환한다.
- * @param {string} vttText - WebVTT 원문
- * @returns {Array<{ startTime: string, endTime: string, text: string }>}
- */
 export function parseVtt(vttText) {
   const cleaned = vttText.replace(/^\uFEFF/, '');
   const blocks = cleaned.split(/\n\s*\n/).filter(b => b.trim());

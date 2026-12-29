@@ -18,7 +18,6 @@ test('큐를 문장 단위로 묶고, 큐는 가장 많이 차지한 문장을 �
   const { units, cueUnits } = buildSentenceUnits(lines);
   assert.strictEqual(units[0], 'So with that, the create operation is done.');
   assert.deepStrictEqual(cueUnits[0], [0]);
-  // "done. Now in ..." 은 다음 문장이 더 많이 차지 → 다음 문장 번역을 보여 준다
   assert.ok(units[cueUnits[1][0]].startsWith('Now in this lecture'));
 });
 

@@ -3,7 +3,6 @@ import { t, getLocale } from '../../shared/i18n.js';
 import { API_BLOCK_KEY, ERROR_LOG_KEY } from '../../domain/constants.js';
 import { getErrorLog, markErrorLogSeen, clearErrorLog } from '../../infrastructure/chrome/error-log.js';
 
-// 'Claude'(API 키)와 'Claude Code'(로컬 프록시)가 헷갈리지 않게 API 경로는 'API' 를 붙인다.
 const PROVIDER_NAMES = { claude: 'Claude API', gemini: 'Gemini API', 'claude-code': 'Claude Code' };
 const providerName = (p) => PROVIDER_NAMES[p] || p;
 
@@ -15,17 +14,12 @@ const ICONS = {
   ok: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><polyline points="22 4 12 14 9 11"/></svg>',
 };
 
-/** 로그 항목의 시각적 종류: error | warn | slow */
 const kindOf = (e) => (e.code === 'SLOW' ? 'slow' : e.level === 'warn' ? 'warn' : 'error');
 
 const attr = (s) => escapeHtml(s).replace(/"/g, '&quot;');
 
 const seconds = (ms) => (ms / 1000).toFixed(ms < 10_000 ? 1 : 0);
 
-/**
- * 로그 문구 조회. Claude Code 는 같은 코드라도 뜻이 달라(AUTH = 키가 아니라 로그인 만료,
- * SERVER = AI 서버가 아니라 CLI 실행 실패) 전용 문구가 있으면 그것을 쓴다. 없으면 null.
- */
 function logText(kind, e) {
   const keys = [e.provider === 'claude-code' && `log.claudeCode.${kind}.${e.code}`, `log.${kind}.${e.code}`];
   for (const key of keys.filter(Boolean)) {
@@ -49,7 +43,6 @@ function absoluteTime(ts) {
   return new Date(ts).toLocaleString(getLocale(), { dateStyle: 'medium', timeStyle: 'medium' });
 }
 
-/** 차단 해제 시각: 오늘이면 시:분, 아니면 날짜 포함 */
 export function formatResumeTime(ts) {
   const d = new Date(ts);
   const sameDay = d.toDateString() === new Date().toDateString();
@@ -58,10 +51,6 @@ export function formatResumeTime(ts) {
     : { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
-/**
- * 현재 유효한 일일 한도 차단 목록을 읽는다.
- * @returns {Promise<Array<{ provider: string, model: string, until: number }>>}
- */
 export async function getActiveBlocks() {
   try {
     const s = await chrome.storage.session.get(API_BLOCK_KEY);
@@ -77,23 +66,17 @@ export async function getActiveBlocks() {
   }
 }
 
-/**
- * 오류 로그 다이얼로그를 초기화한다.
- * @param {object} elements - DOM 요소들
- */
 export function initErrorLogDialog({
   openBtn, overlay, closeBtn, list, badge, banner, summary, count, copyBtn, copyText, clearBtn,
 }) {
   let entries = [];
   let seenAt = 0;
-  // 비동기 조회가 겹쳐 늦게 끝난 옛 결과가 새 결과를 덮어쓰지 않게 한다(초기화 중 refreshBadge 호출보다 먼저 선언).
   let badgeSeq = 0;
   let loadSeq = 0;
   let isOpen = false;
 
   refreshBadge();
 
-  // 백그라운드가 새 로그를 쓰면 배지·열린 화면을 바로 갱신한다.
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes[ERROR_LOG_KEY]) {
       if (isOpen) scheduleLoad();
@@ -104,14 +87,12 @@ export function initErrorLogDialog({
   async function refreshBadge() {
     const seq = ++badgeSeq;
     const log = await getErrorLog();
-    if (seq !== badgeSeq) return; // 늦게 끝난 옛 조회가 최신 배지를 덮지 않게
+    if (seq !== badgeSeq) return;
     const unread = log.entries.filter(e => e.ts > log.seenAt && kindOf(e) === 'error').length;
     badge.textContent = unread > 0 ? String(unread) : '';
     openBtn.classList.toggle('has-errors', unread > 0);
   }
 
-  // 열린 상태에서 로그가 연달아 쓰이면(청크마다 한 건) 짧게 모아 한 번만 다시 그린다.
-  // 쓰기가 끊이지 않아도 최대 LOAD_MAX_WAIT_MS 안에는 한 번 그린다.
   const LOAD_DEBOUNCE_MS = 150;
   const LOAD_MAX_WAIT_MS = 600;
   let loadTimer = null;
@@ -130,7 +111,7 @@ export function initErrorLogDialog({
   function cancelPendingLoads() {
     clearTimeout(loadTimer);
     loadTimer = null;
-    loadSeq++; // 진행 중인 로드 결과는 버린다
+    loadSeq++;
   }
 
   let timeTimer = null;
@@ -142,7 +123,6 @@ export function initErrorLogDialog({
     await markErrorLogSeen();
     badge.textContent = '';
     openBtn.classList.remove('has-errors');
-    // '방금 전' 같은 상대 시각만 제자리에서 갱신한다(카드는 다시 그리지 않음).
     clearInterval(timeTimer);
     timeTimer = setInterval(refreshTimes, 30_000);
   }
@@ -152,7 +132,6 @@ export function initErrorLogDialog({
     overlay.classList.remove('open');
     cancelPendingLoads();
     clearInterval(timeTimer);
-    // 열어 둔 사이에 들어온 로그도 본 것으로 기록한다(닫은 뒤 배지·'새 항목'으로 다시 뜨지 않게).
     markErrorLogSeen().catch(() => {});
   }
 
@@ -166,7 +145,6 @@ export function initErrorLogDialog({
     render(initial);
   }
 
-  // 내용이 같으면 DOM 을 건드리지 않는다(높이·위치가 흔들리지 않게).
   const lastHtml = new WeakMap();
   function setHtml(el, html) {
     if (lastHtml.get(el) !== html) {
@@ -183,8 +161,6 @@ export function initErrorLogDialog({
     }))}</span>`).join(''));
   }
 
-  // 카드 id → { el, version }. 새 로그가 와도 기존 카드는 그대로 두고, 바뀐 카드만 고치고,
-  // 새 카드만 등장 애니메이션을 준다(전체를 다시 그리면 모든 카드가 깜빡이고 스크롤·펼친 상세가 초기화된다).
   const cards = new Map();
 
   function render(initial) {
@@ -204,15 +180,11 @@ export function initErrorLogDialog({
       setHtml(list, `<div class="cache-empty log-empty">${ICONS.ok}<span>${escapeHtml(t('log.empty'))}</span><small>${escapeHtml(t('log.emptySub'))}</small></div>`);
       return;
     }
-    // 빈 상태 화면(또는 첫 렌더 전 HTML 의 공백·주석 노드)을 걷어낸다(카드는 아래에서 개별로 붙인다).
     if (lastHtml.get(list) || cards.size === 0) {
       list.innerHTML = '';
       lastHtml.delete(list);
     }
 
-    // 스크롤해서 보고 있던 카드가 새 카드 추가 뒤에도 같은 자리에 보이도록 기준 카드를 기억한다.
-    // 화면 순서대로 목록 기준 좌표로 찾고, 이번 갱신에서 맨 위로 옮겨질 카드(반복으로 합쳐진 카드)는 건너뛴다.
-    // 창을 새로 열 때는 항상 맨 위(최신)부터 보여 준다.
     const listTop = () => list.getBoundingClientRect().top;
     const unchanged = new Set(entries
       .filter(e => cards.get(e.id)?.version === `${e.ts}|${e.count || 1}|${e.ts > seenAt}`)
@@ -243,7 +215,7 @@ export function initErrorLogDialog({
         c = { el, version };
         cards.set(e.id, c);
       } else if (c.version !== version) {
-        fillCard(c.el, e); // 반복 횟수·시각만 바뀐 카드는 제자리에서 갱신(애니메이션 없음)
+        fillCard(c.el, e);
         c.version = version;
       }
       const ref = prev ? prev.nextSibling : list.firstChild;
@@ -257,7 +229,6 @@ export function initErrorLogDialog({
     }
   }
 
-  /** 카드 내용을 채운다. 펼쳐 둔 '상세'는 갱신 후에도 펼친 상태를 유지한다. */
   function fillCard(el, e) {
     const kind = kindOf(e);
     const isNew = e.ts > seenAt;
@@ -276,7 +247,6 @@ export function initErrorLogDialog({
 
     const chips = [`<span class="log-chip log-chip--code">${escapeHtml(e.code)}</span>`];
     if (e.count > 1) chips.push(`<span class="log-chip log-chip--count">${escapeHtml(t('log.repeated', { count: e.count }))}</span>`);
-    // 어느 서비스로 보낸 요청인지는 제목에 적는다. 여기엔 모델만.
     if (e.model) chips.push(`<span class="log-chip">${escapeHtml(e.model)}</span>`);
     if (e.failed && e.lines) chips.push(`<span class="log-chip">${escapeHtml(t('log.failedLines', { failed: e.failed, lines: e.lines }))}</span>`);
     else if (e.lines) chips.push(`<span class="log-chip">${escapeHtml(t('log.lines', { count: e.lines }))}</span>`);
@@ -313,7 +283,6 @@ export function initErrorLogDialog({
     });
   }
 
-  /** 다른 사람에게 그대로 붙여넣을 수 있는 텍스트 형식 */
   function toPlainText() {
     return entries.map(e => {
       const head = `[${new Date(e.ts).toISOString()}] ${e.level?.toUpperCase() || 'ERROR'} ${e.code}${e.provider ? ` (${providerName(e.provider)})` : ''}`;
@@ -335,7 +304,6 @@ export function initErrorLogDialog({
     }).join('\n\n');
   }
 
-  // === 이벤트 바인딩 ===
   openBtn.addEventListener('click', open);
   closeBtn.addEventListener('click', close);
   overlay.addEventListener('click', (e) => {
@@ -357,7 +325,7 @@ export function initErrorLogDialog({
   });
 
   clearBtn.addEventListener('click', async () => {
-    cancelPendingLoads(); // 지우기 전에 읽어 둔 옛 로그가 뒤늦게 다시 그려지지 않게
+    cancelPendingLoads();
     await clearErrorLog();
     entries = [];
     render();

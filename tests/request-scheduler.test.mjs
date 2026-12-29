@@ -3,7 +3,6 @@ import assert from 'node:assert';
 import { RequestScheduler } from '../src/application/request-scheduler.js';
 import { ApiError, ERROR_CODES as C } from '../src/domain/api-error.js';
 
-// 가짜 시계: sleep 하면 시간이 그만큼 흐른다.
 function fakeClock() {
   let t = 1_000_000;
   const slept = [];
@@ -57,7 +56,6 @@ test('일일 한도는 차단 기록 후 같은 모델 요청을 막고, reset �
   );
   let calls = 0;
   await assert.rejects(s.run(gemini, async () => { calls++; return 'x'; }), (e) => e.code === C.QUOTA_DAILY && e.local);
-  // 다른 모델은 영향 없음
   assert.strictEqual(await s.run({ provider: 'gemini', model: 'gemini-3.5-flash-lite' }, async () => 'lite'), 'lite');
   await s.reset();
   assert.strictEqual(await s.run(gemini, async () => { calls++; return 'y'; }), 'y');

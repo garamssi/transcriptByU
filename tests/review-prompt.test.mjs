@@ -11,7 +11,7 @@ const record = (state, from, to) => {
 
 test('강의 5·10·15개째에 최대 3번 묻고, 같은 강의는 한 번만 센다', () => {
   let s = record(normalizeReviewState(undefined), 1, 4);
-  s = recordLecture(s, 'c/4'); // 같은 강의 재방문
+  s = recordLecture(s, 'c/4');
   assert.strictEqual(shouldPrompt(s), false);
   s = record(s, 5, 5);
   assert.strictEqual(shouldPrompt(s), true);
@@ -22,18 +22,17 @@ test('강의 5·10·15개째에 최대 3번 묻고, 같은 강의는 한 번만 
   s = record(markShown(s), 11, 15);
   assert.strictEqual(shouldPrompt(s), true);
   s = record(markShown(s), 16, 40);
-  assert.strictEqual(isFinished(s), true); // 3번 다 무시 → 끝
+  assert.strictEqual(isFinished(s), true);
   assert.strictEqual(shouldPrompt(s), false);
   assert.strictEqual(s.lectures.length, 15);
 });
 
 test('못 물은 채 강의를 많이 봐도, 한 번 물은 뒤 다음 차례까지는 강의 5개가 더 필요하다', () => {
-  // 말풍선을 띄울 자리가 없는 채로(자막을 끄고 대본만 봄) 강의 12개를 봤다
   let s = record(normalizeReviewState(null), 1, 12);
   assert.strictEqual(shouldPrompt(s), true);
-  assert.strictEqual(s.lectures.length, 5); // 차례가 와 있는 동안은 세지 않는다
+  assert.strictEqual(s.lectures.length, 5);
   s = markShown(s);
-  assert.strictEqual(shouldPrompt(s), false); // 밀린 차례가 연달아 나오지 않는다
+  assert.strictEqual(shouldPrompt(s), false);
   assert.strictEqual(shouldPrompt(record(s, 13, 16)), false);
   assert.strictEqual(shouldPrompt(record(s, 13, 17)), true);
 });

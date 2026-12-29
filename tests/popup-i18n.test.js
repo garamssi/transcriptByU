@@ -15,7 +15,6 @@ function flatten(obj, prefix = '', out = {}) {
   return out;
 }
 
-// 모든 로케일 카탈로그를 동적으로 로드 (새 로케일 파일은 자동 포함).
 const locales = readdirSync(LOCALES_DIR)
   .filter((f) => f.endsWith('.json'))
   .map((f) => ({
@@ -23,7 +22,6 @@ const locales = readdirSync(LOCALES_DIR)
     keys: new Set(Object.keys(flatten(JSON.parse(readFileSync(path.join(LOCALES_DIR, f), 'utf8'))))),
   }));
 
-// popup.html 의 data-i18n* 키 추출
 const re = /data-i18n(?:-placeholder|-title)?="([^"]+)"/g;
 const htmlKeys = [...html.matchAll(re)].map((m) => m[1]);
 

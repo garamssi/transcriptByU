@@ -5,7 +5,6 @@ import { LRUCache } from '../src/infrastructure/cache/lru-cache.js';
 import { ApiError, ERROR_CODES as C } from '../src/domain/api-error.js';
 import { CHUNK_SIZE, FIRST_CHUNK_SIZE } from '../src/domain/constants.js';
 
-// 입력 "N|원문" 줄을 "N|T:원문" 으로 번역하는 가짜 API (참고 번역 블록은 무시)
 const numbered = (userText) => userText.split('\n').filter(l => /^\d+\|/.test(l));
 function echoTranslate(userText) {
   return numbered(userText).map(l => {
@@ -86,7 +85,6 @@ test('MAX_TOKENS 청크는 반으로 나눠 다시 보낸다', async () => {
 test('재번역(force)은 캐시를 건너뛰고, 실패한 줄은 기존 번역을 유지한다', async () => {
   const texts = ['a', 'b'];
   const stored = { [L2_KEY]: { a: 'OLD_A', b: 'OLD_B' } };
-  // a 만 번역하고 b 는 응답에서 빠뜨린다 (재시도해도 마찬가지) → b 는 파싱 실패
   const { service, l2 } = makeService(async (_sp, userText) => (userText.includes('|a') ? '1|NEW_A' : ''), { stored });
   const res = await service.translateBatch(req(texts, { force: true }));
   assert.deepStrictEqual(res.results[0], { translation: 'NEW_A', cached: false });
@@ -181,10 +179,9 @@ test('같은 문장을 동시에 요청하면 API 는 한 번만 부르고 둘 �
   await new Promise(r => setTimeout(r, 0));
   release();
   const [ra, rb] = await Promise.all([a, b]);
-  assert.strictEqual(calls, 2); // a 의 [x,y] 1번 + b 의 [z] 1번
+  assert.strictEqual(calls, 2);
   assert.deepStrictEqual(ra.results.map(r => r.translation), ['T:x', 'T:y']);
   assert.deepStrictEqual(rb.results.map(r => r.translation), ['T:x', 'T:y', 'T:z']);
-  // 기다린 문장(x, y)은 한 번에 모아서, 직접 번역한 z 는 따로 알린다
   assert.ok(partials.some(p => p.x === 'T:x' && p.y === 'T:y'));
   assert.strictEqual(partials.length, 2);
   assert.strictEqual(service.inFlight.size, 0);
@@ -205,7 +202,7 @@ test('기다리던 문장이 실패하면 기다린 쪽도 실패로 받는다',
   const [, rb] = await Promise.all([a, b]);
   assert.strictEqual(rb.results[0].error, C.RATE_LIMIT);
   assert.strictEqual(rb.error.code, C.RATE_LIMIT);
-  assert.strictEqual(rb.error.retryAfterMs, 60_000); // 기다린 쪽도 한도 대기 시간을 지킨다
+  assert.strictEqual(rb.error.retryAfterMs, 60_000);
   assert.strictEqual(service.inFlight.size, 0);
 });
 

@@ -6,7 +6,6 @@
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
-  <!-- 브랜드 마크 심볼 정의 (한 번만) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
     <linearGradient id="pgrad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#B26BFF" />
@@ -22,7 +21,6 @@
   </defs></svg>
 
   <div class="app">
-    <!-- ===== 히어로 헤더 ===== -->
     <header class="hero">
       <div class="hero-glow" aria-hidden="true"></div>
 
@@ -53,9 +51,7 @@
       </div>
     </header>
 
-    <!-- ===== 본문 ===== -->
     <div class="sheet">
-      <!-- AI 제공자 -->
       <section class="block">
         <div class="block-label" data-i18n="popup.aiProvider"></div>
         <div class="provider-tabs">
@@ -76,7 +72,6 @@
           </button>
         </div>
 
-        <!-- Claude API Key -->
         <div class="provider-panel hidden" id="claudePanel">
           <label for="claudeApiKey" class="form-label" data-i18n="popup.apiKey"></label>
           <div class="input-group">
@@ -87,7 +82,6 @@
           </div>
         </div>
 
-        <!-- Gemini API Key -->
         <div class="provider-panel hidden" id="geminiPanel">
           <label for="geminiApiKey" class="form-label" data-i18n="popup.apiKey"></label>
           <div class="input-group">
@@ -98,7 +92,6 @@
           </div>
         </div>
 
-        <!-- Claude Code URL -->
         <div class="provider-panel" id="claudeCodePanel">
           <label for="claudeCodeUrl" class="form-label" data-i18n="popup.proxyUrl"></label>
           <div class="input-group">
@@ -112,13 +105,12 @@
         </button>
       </section>
 
-      <!-- 설정 카드 4개 -->
       <div class="setting-cards">
         <div class="setting-card">
           <span class="setting-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B26BFF" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 2v10l7 3"/></svg></span>
           <span class="setting-label" data-i18n="settings.model"></span>
           <div class="setting-select">
-            <select id="model"><!-- provider별 JS 렌더 --></select>
+            <select id="model"> </select>
             <svg class="chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
           </div>
         </div>
@@ -155,7 +147,6 @@
         </div>
       </div>
 
-      <!-- 번역 자막 스타일 -->
       <section class="style-block">
         <button class="style-head" id="styleToggle" aria-expanded="false">
           <span class="style-head-label" data-i18n="style.heading"></span>
@@ -164,7 +155,6 @@
         </button>
 
         <div class="collapsible-content" id="styleContent">
-          <!-- 글자 크기 -->
           <div class="form-group">
             <div class="form-label-row">
               <label for="styleFontSize" class="form-label" data-i18n="style.fontSize"></label>
@@ -172,7 +162,6 @@
             <input type="range" id="styleFontSize" min="10" max="40" value="13" step="1" />
           </div>
 
-          <!-- 글자 색상 -->
           <div class="form-group">
             <label class="form-label" data-i18n="style.fontColor"></label>
             <div class="color-row">
@@ -183,7 +172,6 @@
             </div>
           </div>
 
-          <!-- 배경 색상 -->
           <div class="form-group">
             <label class="form-label" data-i18n="style.bgColor"></label>
             <div class="color-row">
@@ -199,7 +187,6 @@
             </div>
           </div>
 
-          <!-- 배경 투명도 -->
           <div class="form-group" id="bgOpacityGroup">
             <div class="form-label-row">
               <label for="styleBgOpacity" class="form-label" data-i18n="style.bgOpacity"></label>
@@ -208,7 +195,6 @@
             <input type="range" id="styleBgOpacity" min="0" max="100" value="80" step="5" />
           </div>
 
-          <!-- 패널 글자색 -->
           <div class="form-group">
             <label class="form-label" data-i18n="style.panelColor"></label>
             <div class="color-row">
@@ -224,7 +210,6 @@
             </div>
           </div>
 
-          <!-- 미리보기 -->
           <div class="preview-box">
             <span class="preview-label" data-i18n="style.preview"></span>
             <div class="preview-stage">
@@ -234,7 +219,6 @@
         </div>
       </section>
 
-      <!-- 하단 액션 -->
       <div class="actions">
         <button id="retranslateBtn" class="btn-retranslate">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
@@ -252,7 +236,6 @@
         </button>
       </div>
 
-      <!-- 바닥글: 버전 + 리뷰 남기기 (상시 버튼 — 영상 위 요청 말풍선과 별개로 동작한다) -->
       <footer class="app-foot">
         <span class="foot-ver" id="appVersion"></span>
         <button type="button" class="foot-link" id="reviewLink">
@@ -263,7 +246,6 @@
     </div>
   </div>
 
-  <!-- ===== 캐시 관리 모달 ===== -->
   <div class="dialog-overlay" id="cacheDialogOverlay">
     <div class="dialog">
       <div class="dialog-header">
@@ -296,7 +278,6 @@
       </div>
 
       <div class="dialog-body" id="cacheList">
-        <!-- 캐시 목록이 여기에 렌더링됨 -->
       </div>
 
       <div class="dialog-footer">
@@ -306,7 +287,6 @@
     </div>
   </div>
 
-  <!-- ===== 오류 로그 모달 ===== -->
   <div class="dialog-overlay" id="logDialogOverlay">
     <div class="dialog">
       <div class="dialog-header">
@@ -326,7 +306,6 @@
       <div class="log-summary" id="logSummary"></div>
 
       <div class="dialog-body log-list" id="logList">
-        <!-- 오류 로그가 여기에 렌더링됨 -->
       </div>
 
       <div class="dialog-footer">

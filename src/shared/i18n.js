@@ -1,6 +1,3 @@
-// 경량 UI i18n 런타임 (순수: I/O·chrome API 없음).
-// 카탈로그는 setCatalogs로 주입, 저장/로딩은 호출측(팝업/콘텐츠)이 담당한다.
-
 let catalogs = {};
 let locale = 'en';
 

@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { languageName } from '../src/shared/language-name.js';
 
 test('languageName renders in the UI locale', () => {
-  assert.strictEqual(languageName('ko', 'en'), 'Korean');   // ICU 표준, 안정적
+  assert.strictEqual(languageName('ko', 'en'), 'Korean');
 });
 test('languageName returns a non-empty string for valid combos', () => {
   const s = languageName('ja', 'ko');

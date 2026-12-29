@@ -6,11 +6,6 @@ import { getActiveBlocks, formatResumeTime } from './error-log-dialog.js';
 import { sanitizeApiKey, hasInvalidKeyChars } from '../../domain/api-error.js';
 import { setPreviewLang } from './style-preview.js';
 
-/**
- * 설정 UI를 초기화한다.
- * @param {Function} $ - DOM element getter
- * @param {Function} updatePreview - 스타일 미리보기 업데이트 함수
- */
 export async function initSettingsController($, updatePreview) {
   const claudeApiKeyInput = $('claudeApiKey');
   const geminiApiKeyInput = $('geminiApiKey');
@@ -29,7 +24,6 @@ export async function initSettingsController($, updatePreview) {
   const statusDot = $('statusDot');
   const statusText = $('statusText');
 
-  // 스타일 컨트롤
   const fontSizeSlider = $('styleFontSize');
   const fontSizeValue = $('fontSizeValue');
   const fontColorPicker = $('styleFontColor');
@@ -44,13 +38,11 @@ export async function initSettingsController($, updatePreview) {
   const panelColorHex = $('panelColorHex');
   const panelColorEnabledCheck = $('panelColorEnabled');
 
-  // 접기/펼치기
   const styleToggle = $('styleToggle');
   const styleContent = $('styleContent');
 
   let currentProvider = 'claude';
 
-  // === 저장된 설정 불러오기 ===
   const stored = await chrome.storage.local.get([
     STORAGE_KEYS.PROVIDER, STORAGE_KEYS.CLAUDE_API_KEY, STORAGE_KEYS.GEMINI_API_KEY, STORAGE_KEYS.CLAUDE_CODE_URL, STORAGE_KEYS.API_KEY,
     STORAGE_KEYS.ENABLED, STORAGE_KEYS.MODEL,
@@ -61,7 +53,6 @@ export async function initSettingsController($, updatePreview) {
     STORAGE_KEYS.STYLE_PANEL_COLOR, STORAGE_KEYS.STYLE_PANEL_COLOR_ENABLED,
   ]);
 
-  // 하위 호환: 기존 apiKey → claudeApiKey 마이그레이션
   if (stored[STORAGE_KEYS.API_KEY] && !stored[STORAGE_KEYS.CLAUDE_API_KEY]) {
     stored[STORAGE_KEYS.CLAUDE_API_KEY] = stored[STORAGE_KEYS.API_KEY];
     await chrome.storage.local.set({ [STORAGE_KEYS.CLAUDE_API_KEY]: stored[STORAGE_KEYS.API_KEY] });
@@ -78,16 +69,14 @@ export async function initSettingsController($, updatePreview) {
   targetLangSelect.value = targetCode;
   setPreviewLang($('stylePreview'), targetCode);
   if (stored[STORAGE_KEYS.TARGET_LANG] !== targetCode) {
-    await chrome.storage.local.set({ [STORAGE_KEYS.TARGET_LANG]: targetCode }); // 레거시 엔도님 → 코드 정규화
+    await chrome.storage.local.set({ [STORAGE_KEYS.TARGET_LANG]: targetCode });
   }
   if (stored[STORAGE_KEYS.DISPLAY_MODE]) displayModeSelect.value = stored[STORAGE_KEYS.DISPLAY_MODE];
 
-  // provider UI 초기화
   const savedModelForProvider = getProviderModelKey(currentProvider);
   switchProvider(currentProvider, stored[savedModelForProvider] || stored[STORAGE_KEYS.MODEL]);
   await saveProviderModel();
 
-  // 스타일 설정 불러오기
   const fontSize = stored[STORAGE_KEYS.STYLE_FONT_SIZE] ?? STYLE_DEFAULTS.fontSize;
   const fontColor = stored[STORAGE_KEYS.STYLE_FONT_COLOR] ?? STYLE_DEFAULTS.fontColor;
   const bgColor = stored[STORAGE_KEYS.STYLE_BG_COLOR] ?? STYLE_DEFAULTS.bgColor;
@@ -110,7 +99,6 @@ export async function initSettingsController($, updatePreview) {
   updateBgVisibility();
   updatePreview();
 
-  // 스타일 섹션 접기/펼치기 상태
   if (stored[STORAGE_KEYS.STYLE_EXPANDED]) {
     styleToggle.setAttribute('aria-expanded', 'true');
     styleContent.classList.add('open');
@@ -120,7 +108,6 @@ export async function initSettingsController($, updatePreview) {
 
   updateStatus();
 
-  // === 현재 강의 정보 표시 ===
   const lectureInfo = $('lectureInfo');
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -138,7 +125,6 @@ export async function initSettingsController($, updatePreview) {
     }
   } catch (_) {}
 
-  // === 프로바이더별 모델 키 ===
   function getProviderModelKey(provider) {
     const keys = { claude: STORAGE_KEYS.CLAUDE_MODEL, gemini: STORAGE_KEYS.GEMINI_MODEL, 'claude-code': STORAGE_KEYS.CLAUDE_CODE_MODEL };
     return keys[provider];
@@ -151,7 +137,6 @@ export async function initSettingsController($, updatePreview) {
     });
   }
 
-  // === Provider 전환 ===
   function switchProvider(provider, savedModel) {
     currentProvider = provider;
 
@@ -169,18 +154,15 @@ export async function initSettingsController($, updatePreview) {
     ).join('');
 
     if (savedModel) {
-      // 목록에서 사라진 구버전 모델이 저장돼 있으면 현재 모델로 바꿔 저장한다.
       modelSelect.value = resolveModel(provider, savedModel);
       if (modelSelect.value !== savedModel) saveProviderModel();
     }
   }
 
-  // Provider 탭 클릭
   document.querySelectorAll('.provider-tab').forEach(tab => {
     tab.addEventListener('click', async () => {
       const provider = tab.dataset.provider;
       if (provider === currentProvider) return;
-      // 전환 전: 현재 프로바이더의 모델을 저장된 값으로 복원
       const prevModelKey = getProviderModelKey(provider);
       const prevStored = await chrome.storage.local.get(prevModelKey);
       switchProvider(provider, prevStored[prevModelKey]);
@@ -189,9 +171,6 @@ export async function initSettingsController($, updatePreview) {
     });
   });
 
-  // === 이벤트 리스너 ===
-
-  // 스타일 섹션 토글
   styleToggle.addEventListener('click', (e) => {
     e.preventDefault();
     const isOpen = styleContent.classList.toggle('open');
@@ -199,15 +178,12 @@ export async function initSettingsController($, updatePreview) {
     chrome.storage.local.set({ [STORAGE_KEYS.STYLE_EXPANDED]: isOpen });
   });
 
-  // API 키 저장
   saveBtn.addEventListener('click', async () => {
     if (currentProvider === 'claude-code') {
       const url = claudeCodeUrlInput.value.trim() || 'http://localhost:3456';
       await chrome.storage.local.set({ [STORAGE_KEYS.CLAUDE_CODE_URL]: url });
     } else {
       const keyInput = currentProvider === 'claude' ? claudeApiKeyInput : geminiApiKeyInput;
-      // 붙여넣기에 섞인 공백·제로폭 문자는 제거한다. 한글 등 비 ASCII 가 남으면 HTTP 헤더에
-      // 실을 수 없어 fetch 가 매 요청 실패하므로(ISO-8859-1 오류) 저장하지 않는다.
       const key = sanitizeApiKey(keyInput.value);
       if (hasInvalidKeyChars(key)) {
         saveStatus.textContent = t('popup.invalidKey');
@@ -220,7 +196,6 @@ export async function initSettingsController($, updatePreview) {
       if (key) {
         await chrome.storage.local.set({ [storageKey]: key });
       } else {
-        // 빈 값으로 저장 = 키 삭제. 구버전 apiKey 를 남기면 다음 팝업 열 때 마이그레이션이 Claude 키를 되살린다.
         const legacy = currentProvider === 'claude' ? [STORAGE_KEYS.API_KEY] : [];
         await chrome.storage.local.remove([storageKey, ...legacy]);
       }
@@ -235,7 +210,6 @@ export async function initSettingsController($, updatePreview) {
     }, 2000);
   });
 
-  // 비밀번호 표시 토글
   document.querySelectorAll('.toggle-vis-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const targetId = btn.dataset.target;
@@ -262,22 +236,20 @@ export async function initSettingsController($, updatePreview) {
     await chrome.storage.local.set({ [STORAGE_KEYS.DISPLAY_MODE]: displayModeSelect.value });
   });
 
-  // 화면 언어(UI locale) 셀렉트
   const uiLangSelect = $('uiLang');
   uiLangSelect.innerHTML = UI_CODES.map(c => `<option value="${c}">${LANGUAGES[c].endonym}</option>`).join('');
-  uiLangSelect.value = getLocale(); // popup.js가 이미 setLocale 완료
+  uiLangSelect.value = getLocale();
   uiLangSelect.addEventListener('change', async () => {
     setLocale(uiLangSelect.value);
     await chrome.storage.local.set({ [STORAGE_KEYS.UI_LANG]: uiLangSelect.value });
-    applyI18n(document);                                  // 정적 텍스트
-    switchProvider(currentProvider, modelSelect.value);    // 모델 라벨 재조립(선택 유지)
-    updateStatus();                                        // 상태 문구
-    updateBgVisibility();                                  // 배경 hex/None
-    updatePanelColorHex();                                 // 패널색 hex/기본
-    updateEnableLabel();                                   // 마스터 토글 헤드라인
+    applyI18n(document);
+    switchProvider(currentProvider, modelSelect.value);
+    updateStatus();
+    updateBgVisibility();
+    updatePanelColorHex();
+    updateEnableLabel();
   });
 
-  // 스타일 컨트롤
   fontSizeSlider.addEventListener('input', async () => {
     const val = parseInt(fontSizeSlider.value);
     fontSizeValue.textContent = `${val}px`;
@@ -322,14 +294,12 @@ export async function initSettingsController($, updatePreview) {
     updatePanelColorHex();
   });
 
-  // === 현재 자막 재번역 ===
   const retranslateBtn = $('retranslateBtn');
   const retranslateText = $('retranslateText');
 
   retranslateBtn.addEventListener('click', async () => {
     retranslateBtn.disabled = true;
 
-    // 일일 한도로 막혀 있으면 요청을 보내지 않고 재개 시각만 알려준다.
     const block = (await getActiveBlocks()).find(b => b.provider === currentProvider && b.model === modelSelect.value);
     if (block) {
       retranslateText.textContent = t('popup.retranslateBlocked', { time: formatResumeTime(block.until) });
@@ -371,8 +341,6 @@ export async function initSettingsController($, updatePreview) {
       retranslateText.textContent = t('popup.retranslate');
     }, 2500);
   });
-
-  // === 헬퍼 ===
 
   function updateEnableLabel() {
     enableLabel.textContent = t(enableToggle.checked ? 'popup.enableOn' : 'popup.enableOff');

@@ -1,8 +1,5 @@
 import { L1_MAX_SIZE } from '../../domain/constants.js';
 
-/**
- * L1 캐시: 메모리 LRU Map (강의 단위)
- */
 export class LRUCache {
   constructor(max = L1_MAX_SIZE) {
     this.max = max;

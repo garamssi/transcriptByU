@@ -30,10 +30,10 @@ test('Gemini 429 분당 한도 → RATE_LIMIT + RetryInfo 대기시간', () => {
 });
 
 test('Gemini 429 일일 한도 → QUOTA_DAILY + 태평양 자정까지 대기', () => {
-  const now = Date.UTC(2026, 9, 23, 3, 0, 0); // PDT 기준 10/22 20:00
+  const now = Date.UTC(2026, 9, 23, 3, 0, 0);
   const e = classifyGeminiHttpError(429, gemini429('GenerateRequestsPerDayPerProjectPerModel-FreeTier'), now);
   assert.strictEqual(e.code, C.QUOTA_DAILY);
-  assert.strictEqual(e.retryAfterMs, 4 * 3600 * 1000); // PDT 자정 = 07:00 UTC
+  assert.strictEqual(e.retryAfterMs, 4 * 3600 * 1000);
   assert.ok(isFatalCode(e.code));
 });
 
@@ -73,7 +73,7 @@ test('유틸: 기간 파싱·비밀값 가림·태평양 자정', () => {
   assert.strictEqual(parseDurationMs('bad'), undefined);
   assert.strictEqual(redactSecrets('url?key=AIzaSyABCDEFGHIJKLMNOPQRSTUV&x=1'), 'url?key=***&x=1');
   assert.strictEqual(redactSecrets('k AIzaSyABCDEFGHIJKLMNOPQRSTUVWX'), 'k AIza***');
-  const now = Date.UTC(2026, 0, 15, 10, 30, 0); // PST 02:30
+  const now = Date.UTC(2026, 0, 15, 10, 30, 0);
   assert.strictEqual(nextPacificMidnight(now), Date.UTC(2026, 0, 16, 8, 0, 0));
 });
 

@@ -23,7 +23,6 @@ export function byCode(code) { return LANGUAGES[code] || null; }
 export function isValidTargetCode(code) { return TARGET_CODES.includes(code); }
 export function scriptOf(code) { return LANGUAGES[code]?.script || null; }
 
-/** true if exactly one registry language uses this script (so a script match ⇒ that language). */
 export function isDistinctiveScript(script) {
   if (!script) return false;
   let n = 0;
@@ -31,7 +30,6 @@ export function isDistinctiveScript(script) {
   return n === 1;
 }
 
-/** 코드면 그대로, 레거시 엔도님이면 코드로, 미상이면 fallback. */
 export function resolveCode(value, fallback = DEFAULT_TARGET_CODE) {
   if (!value) return fallback;
   if (LANGUAGES[value]) return value;

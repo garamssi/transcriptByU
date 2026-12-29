@@ -1,20 +1,10 @@
 import { byCode, DEFAULT_TARGET_CODE } from './languages.js';
 
-// 목표 언어별 문체 고정 — 청크마다 존댓말 수준이 달라지지 않게 한다.
 const REGISTER_RULES = {
   ko: 'Use the formal polite lecture style (합니다체, e.g. "~합니다", "~입니다", "~하세요") for EVERY line. Never mix in 해요체 or 반말.',
   ja: 'Use the polite です/ます form for EVERY line. Never mix in plain form.',
 };
 
-/**
- * 배치 번역용 시스템 프롬프트를 생성한다.
- * 같은 강의의 모든 청크 요청에서 바이트 단위로 동일해야 한다(프롬프트 캐시 접두사).
- * 그래서 청크마다 달라지는 내용(번역할 줄·앞선 번역)은 buildBatchUserText 에 둔다.
- * @param {string} targetCode - 번역 대상 언어 코드 (예: 'ko')
- * @param {{ section?: string, lecture?: string }} [context] - 강의 컨텍스트
- * @param {string[]} [script] - 강의 전체 대본(원문, 순서대로). 참고용 문맥으로만 쓴다.
- * @returns {string} 시스템 프롬프트
- */
 export function buildBatchSystemPrompt(targetCode, context, script) {
   const lang = byCode(targetCode) || byCode(DEFAULT_TARGET_CODE);
   const langEnglish = lang.englishName;
@@ -67,13 +57,6 @@ Output:
   return prompt;
 }
 
-/**
- * 청크 요청의 사용자 메시지: 앞서 확정된 번역(용어·문체 기준) + 이번에 번역할 줄.
- * 참고 번역은 번호를 붙이지 않고 "|" 도 쓰지 않아 응답 파서와 섞이지 않게 한다.
- * @param {string[]} texts - 이번에 번역할 원문
- * @param {Array<[string, string]>} [references] - [원문, 번역] 쌍
- * @returns {string}
- */
 export function buildBatchUserText(texts, references = []) {
   let text = '';
   if (references.length > 0) {

@@ -5,8 +5,6 @@
     CLAUDE_API_KEY: "claudeApiKey",
     GEMINI_API_KEY: "geminiApiKey",
     CLAUDE_CODE_URL: "claudeCodeUrl",
-    // legacy: 단일 프로바이더 시절 키. 아직 마이그레이션/폴백에서 읽힘(settings-controller,
-    // storage-adapter) — 제거하면 업그레이드 전 사용자의 저장된 키/모델이 유실된다.
     API_KEY: "apiKey",
     MODEL: "model",
     CLAUDE_MODEL: "claudeModel",
@@ -118,13 +116,9 @@
     const bgCaption = currentStyle.bgEnabled ? `background-color: ${hexToRgba(currentStyle.bgColor, currentStyle.bgOpacity)} !important;` : "";
     styleEl.textContent = `
     ${buildFontFaces()}
-    /* \uBC88\uC5ED\uB41C cue-text \uC2A4\uD0C0\uC77C (\uD2B8\uB79C\uC2A4\uD06C\uB9BD\uD2B8 \uD328\uB110).
-       \uAE00\uC790 \uD06C\uAE30\uB294 \uC720\uB370\uBBF8 \uAE30\uBCF8\uAC12 \uC720\uC9C0 (\uC2AC\uB77C\uC774\uB354\uB294 \uBE44\uB514\uC624 \uCEA1\uC158\uC5D0\uB9CC \uC801\uC6A9).
-       \uAE00\uC790\uC0C9\uC740 \uAE30\uBCF8\uC801\uC73C\uB85C \uC720\uB370\uBBF8 \uAE30\uBCF8\uC0C9 \uC0AC\uC6A9, \uC0AC\uC6A9\uC790\uAC00 \uCF30\uC744 \uB54C\uB9CC \uC624\uBC84\uB77C\uC774\uB4DC */
     ${SELECTORS.cueText}[data-original] {
       ${currentStyle.panelColorEnabled ? `color: ${currentStyle.panelColor} !important;` : ""}
     }
-    /* \uBE44\uB514\uC624 \uBC88\uC5ED \uCEA1\uC158 \u2014 \uC5B4\uB450\uC6B4 \uBC30\uACBD + \uBC1D\uC740 \uAE00\uC528 + \uC88C\uCE21 \uBCF4\uB77C \uC561\uC13C\uD2B8 \uBC14 (\uC2DC\uC548 SS2) */
     ${CAPTION_SELECTOR} {
       font-family: "Pretendard", system-ui, -apple-system, sans-serif !important;
       font-size: ${currentStyle.fontSize * 1.5}px !important;
@@ -136,8 +130,6 @@
       border-left: 3px solid #B26BFF !important;
       ${bgCaption}
     }
-    /* \uC6D0\uBCF8 \uD14D\uC2A4\uD2B8 (\uD2B8\uB79C\uC2A4\uD06C\uB9BD\uD2B8 \uD328\uB110 both \uBAA8\uB4DC\uC5D0\uC11C \uBC88\uC5ED \uC544\uB798 \uBCF4\uC870 \uD45C\uC2DC).
-       \uD328\uB110 \uBC88\uC5ED \uD14D\uC2A4\uD2B8(\uC720\uB370\uBBF8 \uAE30\uBCF8 ~16px)\uC758 \uC57D 87% \uD06C\uAE30\uB85C \uBCF4\uC870 \uAC00\uB3C5\uC131 \uD655\uBCF4 */
     .${ORIGINAL_CLASS} {
       font-size: 14px !important;
       color: #999 !important;
@@ -151,7 +143,6 @@
     .${ORIGINAL_CLASS}.error {
       color: #e74c3c !important;
     }
-    /* \uCEA1\uC158 both \uBAA8\uB4DC: \uC6D0\uBCF8 \uC790\uB9C9 \u2014 \uC791\uC740 \uC5B4\uB450\uC6B4 pill (\uC2DC\uC548 SS2) */
     .caption-original {
       font-family: "Pretendard", system-ui, -apple-system, sans-serif !important;
       display: inline-block;
