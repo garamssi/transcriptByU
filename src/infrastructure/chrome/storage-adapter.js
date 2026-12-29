@@ -1,4 +1,4 @@
-import { MODELS } from '../../domain/constants.js';
+import { resolveModel } from '../../domain/constants.js';
 import { sanitizeApiKey } from '../../domain/api-error.js';
 
 /**
@@ -28,17 +28,16 @@ export async function getProviderConfig() {
     model = stored.geminiModel || stored.model || 'gemini-3.8-flash';
   } else if (provider === 'claude-code') {
     apiKey = stored.claudeCodeUrl || 'http://localhost:3456';
-    model = stored.claudeCodeModel || 'claude-sonnet-5-5';
+    model = stored.claudeCodeModel || 'claude-sonnet-5-6';
   } else {
     // 저장 시 검사가 생기기 전에 저장된 키에도 공백·제로폭 문자가 섞여 있을 수 있어 읽을 때도 정리한다.
     apiKey = sanitizeApiKey(stored.claudeApiKey || stored.apiKey);
     model = stored.claudeModel || stored.model || 'claude-haiku-5-5';
   }
 
-  // 목록에서 사라진 구버전 모델이 저장돼 있으면 첫 옵션으로(팝업 settings-controller의 정규화와 동일).
+  // 목록에서 사라진 구버전 모델이 저장돼 있으면 현재 모델로(팝업 settings-controller의 정규화와 동일).
   // 팝업을 다시 열지 않은 사용자도 폐기된 ID나 thinking 설정이 맞지 않는 구세대 모델로 요청하지 않게 한다.
-  const models = MODELS[provider];
-  if (models && !models.some(m => m.value === model)) model = models[0].value;
+  model = resolveModel(provider, model);
 
   return { provider, apiKey, model };
 }

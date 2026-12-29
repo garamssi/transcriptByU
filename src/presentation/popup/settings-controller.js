@@ -1,4 +1,4 @@
-import { STYLE_DEFAULTS, MODELS, STORAGE_KEYS } from '../../domain/constants.js';
+import { STYLE_DEFAULTS, MODELS, resolveModel, STORAGE_KEYS } from '../../domain/constants.js';
 import { checkClaudeCodeConnection } from '../../infrastructure/api/claude-code-client.js';
 import { t, applyI18n, setLocale, getLocale } from '../../shared/i18n.js';
 import { LANGUAGES, TARGET_CODES, UI_CODES, resolveCode } from '../../domain/languages.js';
@@ -168,13 +168,10 @@ export async function initSettingsController($, updatePreview) {
       `<option value="${m.value}">${m.name} (${t('model.tier.' + m.tier)})</option>`
     ).join('');
 
-    if (savedModel && models.some(m => m.value === savedModel)) {
-      modelSelect.value = savedModel;
-    } else if (savedModel) {
-      // 목록에서 사라진 구버전 모델(예: claude-opus-4-8)이 저장돼 있으면 첫 옵션으로
-      // 정규화해 저장한다. 그러지 않으면 셀렉트는 첫 옵션을 보여주지만 실제 번역 요청은
-      // 계속 폐기된 모델 ID로 나간다.
-      saveProviderModel();
+    if (savedModel) {
+      // 목록에서 사라진 구버전 모델이 저장돼 있으면 현재 모델로 바꿔 저장한다.
+      modelSelect.value = resolveModel(provider, savedModel);
+      if (modelSelect.value !== savedModel) saveProviderModel();
     }
   }
 

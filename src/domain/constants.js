@@ -103,8 +103,8 @@ export const STYLE_DEFAULTS = {
 export const MODELS = {
   claude: [
     { value: 'claude-haiku-5-5', name: 'Haiku 5.5', tier: 'fastCheap' },
-    { value: 'claude-sonnet-5-5', name: 'Sonnet 5.5', tier: 'balanced' },
-    { value: 'claude-opus-5-5', name: 'Opus 5.5', tier: 'highQuality' },
+    { value: 'claude-sonnet-5-6', name: 'Sonnet 5.6', tier: 'balanced' },
+    { value: 'claude-opus-5-6', name: 'Opus 5.6', tier: 'highQuality' },
   ],
   // Gemini는 Flash 계열만 쓴다. 3.1 Pro는 아직 preview, 최상위 Gemini 4 Argon은 무료 티어가 없고
   // 단가가 Flash의 수 배라 자막 번역 용도에 맞지 않는다. (3.8 Flash-Lite는 TTS 전용이라 텍스트는 3.5가 최신)
@@ -113,10 +113,24 @@ export const MODELS = {
     { value: 'gemini-3.8-flash', name: 'Flash 3.8', tier: 'recommended' },
   ],
   'claude-code': [
-    { value: 'claude-sonnet-5-5', name: 'Sonnet 5.5', tier: 'fast' },
-    { value: 'claude-opus-5-5', name: 'Opus 5.5', tier: 'highQuality' },
+    { value: 'claude-sonnet-5-6', name: 'Sonnet 5.6', tier: 'fast' },
+    { value: 'claude-opus-5-6', name: 'Opus 5.6', tier: 'highQuality' },
   ],
 };
+
+// 목록에서 뺀 모델 → 같은 계열의 현재 모델. 모델을 올릴 때 이전 ID를 여기에 추가한다.
+// (없으면 첫 옵션으로 넘어가므로 Opus 사용자가 Haiku 로 바뀐다.)
+const REPLACED_MODELS = {
+  'claude-sonnet-5-5': 'claude-sonnet-5-6',
+  'claude-opus-5-5': 'claude-opus-5-6',
+};
+
+/** 저장된 모델을 현재 목록의 모델로 바꾼다. 대체 모델도 없으면 첫 옵션. */
+export function resolveModel(provider, saved) {
+  const model = REPLACED_MODELS[saved] || saved;
+  const models = MODELS[provider];
+  return !models || models.some(m => m.value === model) ? model : models[0].value;
+}
 
 // === Style Keys Set (for change detection) ===
 export const STYLE_CHANGE_KEYS = new Set([
