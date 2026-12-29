@@ -4,6 +4,7 @@ const { buildClaudeInvocation } = require('./claude-invocation');
 
 const isWindows = process.platform === 'win32';
 const PORT = process.env.PORT || 3456;
+const HOSTS = process.env.HOST ? [process.env.HOST] : ['127.0.0.1', '::1'];
 const CLI_TIMEOUT = 120_000;
 const MAX_CONCURRENT = 3;
 
@@ -93,7 +94,7 @@ function readBody(req) {
   });
 }
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   setCors(res);
 
   if (req.method === 'OPTIONS') {
@@ -134,7 +135,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   sendJson(res, 404, { error: 'Not found' });
-});
+}
 
 try {
   const version = execFileSync('claude', ['--version'], { encoding: 'utf-8', timeout: 5000, shell: isWindows }).trim();
@@ -143,8 +144,16 @@ try {
   console.error('WARNING: claude CLI를 찾을 수 없습니다. PATH를 확인하세요.');
 }
 
-server.listen(PORT, () => {
-  console.log(`Claude Code 프록시 서버 실행 중: http://localhost:${PORT}`);
-  console.log(`  /health     — 헬스체크`);
-  console.log(`  /translate  — 번역`);
-});
+for (const host of HOSTS) {
+  const server = http.createServer(handleRequest);
+  server.on('error', (err) => {
+    if (host === '::1' && ['EADDRNOTAVAIL', 'EAFNOSUPPORT'].includes(err.code)) return;
+    console.error(`서버를 시작하지 못했습니다 (${host}:${PORT}): ${err.message}`);
+    process.exit(1);
+  });
+  server.listen(PORT, host);
+}
+
+console.log(`Claude Code 프록시 서버: http://localhost:${PORT}`);
+console.log('  /health     — 헬스체크');
+console.log('  /translate  — 번역');

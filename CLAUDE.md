@@ -18,7 +18,7 @@ Udemy 자막을 번역하는 크롬 확장. "Claude Code" 서비스는 로컬 �
    ```
    docker build -f docker/Dockerfile -t claude-proxy .
    docker rm -f claude-proxy
-   docker run -d --name claude-proxy --restart always -p 3456:3456 --env-file docker/secrets/claude.env claude-proxy
+   docker run -d --name claude-proxy --restart always -p 127.0.0.1:3456:3456 --env-file docker/secrets/claude.env claude-proxy
    ```
    `docker rm -f` 는 컨테이너가 없으면 오류를 내는데 무시한다.
 5. **확인**: `http://localhost:3456/health` 가 `{"status":"ok"}` 이고 `docker exec claude-proxy claude -p "ping"` 이 응답하면 성공이다. 실패하면 `docker logs --tail 30 claude-proxy` 를 보고 원인을 알린다.

@@ -164,7 +164,7 @@ if ($useToken) {
 docker run -d `
     --name $Container `
     --restart always `
-    -p "${Port}:3456" `
+    -p "127.0.0.1:${Port}:3456" `
     @authArgs `
     $Image | Out-Null
 if ($LASTEXITCODE -ne 0) {

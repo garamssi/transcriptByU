@@ -60,7 +60,7 @@ docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
 docker run -d \
   --name "$CONTAINER" \
   --restart always \
-  -p "$PORT:3456" \
+  -p "127.0.0.1:$PORT:3456" \
   "${AUTH_ARGS[@]}" \
   "$IMAGE" >/dev/null
 

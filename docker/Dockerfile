@@ -25,6 +25,7 @@ RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
 #   /root/.claude/.credentials.json  <- 호스트 Keychain 에서 추출한 OAuth 토큰
 ENV HOME=/root
 ENV PORT=3456
+ENV HOST=0.0.0.0
 
 EXPOSE 3456
 
