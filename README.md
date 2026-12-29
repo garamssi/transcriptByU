@@ -60,7 +60,8 @@ Chromium 계열 브라우저(크롬, 엣지)에서 동작하며 Manifest V3 기�
 
 **직접 실행**
 
-- Finder에서 `docs/start-proxy.command`를 더블클릭합니다. 터미널이 열리며 서버가 뜹니다. 창을 닫거나 Ctrl+C를 누르면 종료됩니다. 3456 포트를 쓰는 기존 서버가 있으면 자동으로 정리하고 다시 띄웁니다.
+- Finder에서 `docs/start-proxy.command`를 더블클릭합니다. 터미널이 열리며 서버가 뜹니다. 로그인이 안 되어 있으면 로그인 창을 띄웁니다. 창을 닫거나 Ctrl+C를 누르면 종료됩니다. 프록시가 이미 떠 있으면(Docker 포함) 알려 주고 끝납니다.
+- 로그인할 때 자동으로 켜려면 시스템 설정 → 일반 → 로그인 항목에 `docs/start-proxy.command`를 추가합니다.
 - 터미널에서 직접 돌려도 됩니다.
   ```
   node proxy-server/server.js
@@ -84,7 +85,8 @@ Chromium 계열 브라우저(크롬, 엣지)에서 동작하며 Manifest V3 기�
   ```
   powershell -ExecutionPolicy Bypass -File .\docs\start-proxy.ps1
   ```
-- 3456 포트를 쓰는 기존 서버가 있으면 자동 종료 후 다시 띄웁니다. 창을 닫거나 Ctrl+C로 종료합니다.
+- 로그인이 안 되어 있으면 로그인 창을 띄웁니다. 프록시가 이미 떠 있으면(Docker 포함) 알려 주고 끝납니다. 창을 닫거나 Ctrl+C로 종료합니다.
+- 로그인할 때 자동으로 켜려면 `docs/start-proxy.bat`의 바로 가기를 만들어, `Win+R` → `shell:startup`으로 열리는 폴더에 넣습니다. 바로 가기 속성에서 실행을 "최소화"로 바꾸면 창이 작업 표시줄에만 보입니다.
 - claude 로그인 자격증명은 `%USERPROFILE%\.claude\.credentials.json`에 저장됩니다.
 
 **Docker** (백그라운드 상시 실행)

@@ -42,7 +42,9 @@ macOS의 `.command` 대신 Windows에서는 PowerShell 스크립트(`.ps1`)로 �
 powershell -ExecutionPolicy Bypass -File .\docs\start-proxy.ps1
 ```
 
-- 포트 3456을 쓰는 기존 서버가 있으면 자동 종료 후 새로 실행합니다.
+- Claude 로그인이 안 되어 있으면 로그인 창을 띄웁니다.
+- 프록시가 이미 떠 있으면(Docker 포함) 알려 주고 끝납니다. 다른 프로그램이 포트 3456을 쓰고 있으면 그 이름을 보여 줍니다.
+- 로그인할 때 자동으로 켜려면 `docs\start-proxy.bat`의 바로 가기를 `Win+R` → `shell:startup` 폴더에 넣습니다.
 - 창을 닫거나 Ctrl+C를 누르면 서버가 종료됩니다.
 
 ## 방식 B. Docker (권장, 안정적)
